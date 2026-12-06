@@ -210,6 +210,28 @@ jobs:
           git checkout --quiet
           mv *.appex ..
 
+      - name: Fix Safari Extension Bundle ID
+        run: |
+          set -euo pipefail
+
+          EXT="OpenYouTubeSafariExtension.appex"
+          OLD="com.google.ios.youtube"
+          NEW="${{ inputs.bundle_id }}"
+
+          PLIST="$EXT/Info.plist"
+
+          CURRENT=$(/usr/libexec/PlistBuddy \
+            -c "Print :CFBundleIdentifier" "$PLIST")
+
+          SUFFIX="${CURRENT#$OLD}"
+
+          /usr/libexec/PlistBuddy \
+            -c "Set :CFBundleIdentifier ${NEW}${SUFFIX}" "$PLIST"
+
+          echo "Extension Bundle ID:"
+          /usr/libexec/PlistBuddy \
+            -c "Print :CFBundleIdentifier" "$PLIST"
+
       - name: Inject Tweaks Into IPA
         run: |
           IPA_IN="main/packages/${{ steps.build_package.outputs.package }}"
